@@ -1,3 +1,4 @@
+
 package tn.esprit.autoloc.autolacapi.service;
 
 import java.util.List;
@@ -39,7 +40,6 @@ public class AgenceServiceImpl implements IAgenceService {
         Agence existant = findById(id);
         verifier(agence);
         existant.setNom(agence.getNom());
-        // recopier les autres attributs modifiables (Atelier 2)
         return agenceRepository.save(existant);
     }
 
@@ -51,9 +51,15 @@ public class AgenceServiceImpl implements IAgenceService {
         agenceRepository.deleteById(id);
     }
 
+    @Override
+    public List<Agence> getByVilleAndAdresse(String ville, String adresse) {
+        return agenceRepository.findByVilleAndAdresse(ville, adresse);
+    }
+
     private void verifier(Agence agence) {
         if (agence.getNom() == null || agence.getNom().isBlank()) {
-            throw new IllegalArgumentException("Le nom de l'agence est obligatoire");
+            throw new IllegalArgumentException(
+                    "Le nom de l'agence est obligatoire");
         }
     }
 }

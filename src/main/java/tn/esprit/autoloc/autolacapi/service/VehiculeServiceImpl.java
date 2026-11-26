@@ -1,3 +1,4 @@
+
 package tn.esprit.autoloc.autolacapi.service;
 
 import java.math.BigDecimal;
@@ -14,6 +15,7 @@ import tn.esprit.autoloc.autolacapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolacapi.repository.IAgenceRepository;
 import tn.esprit.autoloc.autolacapi.repository.IEquipementRepository;
 import tn.esprit.autoloc.autolacapi.repository.IVehiculeRepository;
+import tn.esprit.autoloc.autolacapi.web.dto.VehiculeDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -40,8 +42,28 @@ public class VehiculeServiceImpl implements IVehiculeService {
     }
 
     @Override
-    public List<Vehicule> findAll() {
-        return vehiculeRepository.findAll();
+    public List<VehiculeDTO> findAll() {
+        return vehiculeRepository.findAll()
+                .stream()
+                .map(this::toDTO)
+                .toList();
+    }
+
+    @Override
+    public VehiculeDTO toDTO(Vehicule vehicule) {
+        VehiculeDTO vehiculeDTO = new VehiculeDTO();
+
+        vehiculeDTO.setImmatriculation(vehicule.getImmatriculation());
+        vehiculeDTO.setCategorie(vehicule.getCategorie());
+        vehiculeDTO.setMarque(vehicule.getMarque());
+        vehiculeDTO.setModele(vehicule.getModele());
+        vehiculeDTO.setTarifJournalier(vehicule.getTarifJournalier());
+
+        if (vehicule.getAgence() != null) {
+            vehiculeDTO.setNomAgence(vehicule.getAgence().getNom());
+        }
+
+        return vehiculeDTO;
     }
 
     @Override
@@ -49,7 +71,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
         Vehicule existant = findById(id);
         verifier(vehicule);
         existant.setTarifJournalier(vehicule.getTarifJournalier());
-        // recopier ici les autres attributs modifiables de Vehicule (Atelier 2)
+        // Recopier ici les autres attributs modifiables de Vehicule (Atelier 2)
         return vehiculeRepository.save(existant);
     }
 
@@ -77,7 +99,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
         Vehicule vehicule = findById(idVehicule);
         Equipement equipement = equipementRepository.findById(idEquipement)
                 .orElseThrow(() -> new ResourceNotFoundException("Equipement", idEquipement));
-        vehicule.getEquipements().add(equipement); // Vehicule est le côté propriétaire
+        vehicule.getEquipements().add(equipement);
         return vehiculeRepository.save(vehicule);
     }
 
@@ -85,7 +107,6 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Transactional
     public Vehicule unassignEquipement(Long idVehicule) {
         Vehicule vehicule = findById(idVehicule);
-        // L'interface ne reçoit que l'id du véhicule : on retire tous ses équipements
         vehicule.getEquipements().clear();
         return vehiculeRepository.save(vehicule);
     }
@@ -102,7 +123,6 @@ public class VehiculeServiceImpl implements IVehiculeService {
         Agence agence = agenceRepository.findById(idAgence)
                 .orElseThrow(() -> new ResourceNotFoundException("Agence", idAgence));
 
-        // Les équipements doivent être nouveaux : ils sont persistés en cascade
         if (vehicule.getEquipements() != null) {
             for (Equipement e : vehicule.getEquipements()) {
                 if (e.getIdEquipement() != null) {
@@ -113,13 +133,14 @@ public class VehiculeServiceImpl implements IVehiculeService {
         }
 
         vehicule.setAgence(agence);
-        return vehiculeRepository.save(vehicule); // véhicule + équipements + lignes vehicule_equipement
+        return vehiculeRepository.save(vehicule);
     }
 
     private void verifier(Vehicule vehicule) {
         if (vehicule.getTarifJournalier() != null
                 && vehicule.getTarifJournalier().compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("Le tarif journalier ne peut pas être négatif");
+            throw new IllegalArgumentException(
+                    "Le tarif journalier ne peut pas être négatif");
         }
     }
 }

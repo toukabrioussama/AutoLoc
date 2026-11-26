@@ -1,7 +1,10 @@
+
 package tn.esprit.autoloc.autolacapi.service;
 
 import java.util.List;
+
 import tn.esprit.autoloc.autolacapi.domain.Vehicule;
+import tn.esprit.autoloc.autolacapi.web.dto.VehiculeDTO;
 
 public interface IVehiculeService {
 
@@ -9,7 +12,9 @@ public interface IVehiculeService {
 
     Vehicule findById(Long id);
 
-    List<Vehicule> findAll();
+    List<VehiculeDTO> findAll();
+
+    VehiculeDTO toDTO(Vehicule vehicule);
 
     Vehicule update(Long id, Vehicule vehicule);
 

@@ -1,11 +1,13 @@
 package tn.esprit.autoloc.autolacapi.repository;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import tn.esprit.autoloc.autolacapi.domain.Client;
 import tn.esprit.autoloc.autolacapi.domain.Reservation;
 
 public interface IReservationRepository extends JpaRepository<Reservation, Long> {
@@ -25,4 +27,8 @@ public interface IReservationRepository extends JpaRepository<Reservation, Long>
                                 @Param("idReservation") Long idReservation,
                                 @Param("dateDebut") LocalDate dateDebut,
                                 @Param("dateFin") LocalDate dateFin);
+
+    List<Reservation> findByClientEmail(String email);
+
+    List<Reservation> findByDateDebutBetween(LocalDate d1, LocalDate d2);
 }
